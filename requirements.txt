@@ -1,5 +1,7 @@
 Django>=5.2.18
-djangorestframework
-python-decouple
-psycopg2-binary
-openai
+djangorestframework==3.16.1
+python-decouple==3.8
+psycopg2-binary==2.9.13
+crewai==0.108.0
+crewai-tools==0.38.1
+openai==1.70.0
