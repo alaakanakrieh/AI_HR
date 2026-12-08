@@ -3,11 +3,17 @@ from django.db import models
 # candidate is the person who gives the CV.
 
 class Candidate(models.Model):
-    full_name = models.CharField(max_length=200)
+    """A person applying for a job position."""
+
+    full_name = models.CharField(max_length=255)
     email = models.EmailField(unique=True)
-    phone = models.CharField(max_length=14)
+    phone = models.CharField(max_length=30, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
+    class Meta:
+        db_table = "candidates"
+        ordering = ["full_name"]
+        
     def __str__(self):
         return self.full_name
     

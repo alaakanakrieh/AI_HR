@@ -1,14 +1,27 @@
 from django.db import models
-from core.models.job_position import JobPosition
+from .candidate import Candidate
+from .job_position import JobPosition
+from .screening_result import ScreeningResult
 
 class InterviewQuestionSet(models.Model):
-    candidate = models.ForeignKey('core.Candidate', on_delete=models.CASCADE)
-    job_position = models.ForeignKey(JobPosition, on_delete=models.CASCADE)
-    screening_result = models.ForeignKey('core.ScreeningResult', on_delete=models.CASCADE)
-    technical_questions = models.JSONField(default=list)
-    behavioral_questions = models.JSONField(default=list)
-    follow_up_questions = models.JSONField(default=list)
+    """
+    Technical, behavioral and follow-up interview questions for a candidate
+    and a job position. These records will later be produced by the AI
+    interview-question agent; for now they are added via the admin.
+    """
+    
+    candidate = models.ForeignKey('Candidate', on_delete=models.CASCADE, related_name="interview_question_sets")
+    job_position = models.ForeignKey(JobPosition, on_delete=models.CASCADE, related_name="interview_question_sets")
+    # Optional link to the screening result that informed these questions.
+    screening_result = models.ForeignKey('ScreeningResult', on_delete=models.SET_NULL, null=True, blank=True, related_name="interview_question_sets")
+    technical_questions = models.JSONField(default=list, blank=True)
+    behavioral_questions = models.JSONField(default=list, blank=True)
+    follow_up_questions = models.JSONField(default=list, blank=True)
     generated_at = models.DateTimeField(auto_now_add=True)
     
+    class Meta:
+        db_table = "interview_question_sets"
+        ordering = ["-generated_at"]
+        
     def __str__(self):
-        return f"{self.job_position.title} - {self.screening_result}"
+        return f"Questions: {self.candidate.full_name} -> {self.job_position.title}"

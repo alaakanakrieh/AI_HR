@@ -1,20 +1,32 @@
 from django.urls import path
-from rest_framework import routers
-from rest_framework.routers import DefaultRouter
-#from .views import CandidateViewSet, DepartmentViewSet, InterviewQuestionSetViewSet, JobPositionViewSet, ResumeViewSet, ScreeningResultViewSet
-from core.views import create_candidate, create_department
-from core.views import generate
-from core.serializers import ScreeningResultSerializer
+#from rest_framework import routers
 
-router = routers.DefaultRouter()
+#router = routers.DefaultRouter()
 #router.register(r'candidates', PostViewSet)
 
+from core import views
+from core.views import TwilioWhatsAppWebhookView
+
 urlpatterns = [
-    #path('posts/get_post/', get_posts, name='get_post'),
-    path('candidate/', create_candidate, name='create_candidate'),
-    path('department/', create_department, name='create_department'),
-    path('interview_question_set/', generate, name='generate'),
-    path('screening_result/', ScreeningResultSerializer, name='ScreeningResultSerializer')
+    path("departments/", views.create_department, name="create-department"),
+    path("job-positions/", views.create_job_position, name="create-job-position"),
+    path("candidates/", views.create_candidate, name="create-candidate"),
+    path("resumes/", views.upload_resume, name="upload-resume"),
+    path(
+        "screening-results/<int:pk>/",
+        views.get_screening_result,
+        name="view-screening-result",
+    ),
+    path(
+        "interview-question-sets/<int:pk>/",
+        views.get_interview_question_set,
+        name="view-interview-questions",
+    ),
     
-    ] 
-urlpatterns += router.urls
+    path(
+        "whatsapp/webhook/",
+        TwilioWhatsAppWebhookView.as_view(),
+        name="whatsapp-webhook",
+    ),
+] 
+# urlpatterns += router.urls

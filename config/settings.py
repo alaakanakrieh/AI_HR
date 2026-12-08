@@ -26,7 +26,9 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
+#ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
+
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 
 # Application definition
 
@@ -129,3 +131,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 OPENAI_MODEL = config("OPENAI_MODEL")
 OPENAI_DEFAULT_TEMPERATURE = config("OPENAI_DEFAULT_TEMPERATURE",cast=float)
 OPENAI_APIKEY = config("OPENAI_APIKEY")
+
+TWILIO_ACCOUNT_SID=config("TWILIO_ACCOUNT_SID")
+TWILIO_AUTH_TOKEN=config("TWILIO_AUTH_TOKEN")
+TWILIO_WHATSAPP_FROM=config("TWILIO_WHATSAPP_FROM")

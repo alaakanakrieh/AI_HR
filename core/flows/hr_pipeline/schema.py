@@ -8,7 +8,7 @@ class HRPipelineState(BaseModel):
     candidate_id: Optional[int] = None
     job_position_id: Optional[int] = None
     
-    #inputs
+    #inputs --> Called Identifiers
     candidate_resume: str = ""
     job_title: str = ""
     job_description: str = ""

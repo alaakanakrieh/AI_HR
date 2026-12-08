@@ -8,9 +8,9 @@ class InterviewQuestionCrew:
     tasks_config = "config/task.yaml"
     
     @agent
-    def interview_question_agent(self) -> Agent:
+    def interview_question_generator(self) -> Agent:
         return Agent (
-            config=self.agents_config["interview_question_agent"],
+            config=self.agents_config["interview_question_generator"],
             verbose=True,
             llm=basic_llm,
         )
