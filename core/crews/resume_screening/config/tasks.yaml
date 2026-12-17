@@ -14,22 +14,47 @@ resume_screening_task:
        the job title, description, and required skills.
 
     3. Extract the candidate's technical skills and soft skills.
+       Include skills demonstrated through projects and professional
+       experience, not only skills explicitly listed in a skills section.
 
     4. Identify the candidate's strengths and missing or insufficiently
        demonstrated skills based on the job requirements.
 
-    5. Calculate an overall match score between 0 and 100 based on
-       how well the candidate meets the job requirements.
+    5. Evaluate the candidate using these weighted criteria:
+       - Required technical skills: 35%
+       - Relevant professional experience and projects: 30%
+       - Education and certifications: 15%
+       - Problem-solving and transferable skills: 10%
+       - Communication and other relevant soft skills: 10%
 
-    6. Ensure the evaluation is objective and supported by evidence
-       from the resume. Do not assume or invent qualifications.
+    6. Calculate an overall match score between 0 and 100.
+       Base the score on evidence found in the resume.
+       Do not award full points for skills that are only claimed
+       without supporting evidence.
+       Do not automatically penalize candidates for lacking a skill
+       that is not essential to the position.
 
-    7. Recommend exactly one of:
-      - "proceed" = strong match, invite to interview.
-      - "hold" = partial match, needs human review.
-      - "reject" = weak match.
+    7. Apply these recommendation rules:
+       - "proceed": Score from 75 to 100. The candidate demonstrates
+         a strong overall match for the position.
+       - "hold": Score from 45 to 74. The candidate demonstrates
+         partial relevant qualifications, transferable skills,
+         or potential that requires human review.
+       - "reject": Score below 45. The candidate demonstrates
+         a significant mismatch with the essential requirements.
 
-    8. Write a short 2-3 sentence summary justifying the score
+    8. Important fairness rules:
+       - Do not reject a candidate solely because their previous job
+         title differs from the target job title.
+       - Consider relevant projects, internships, training,
+         certifications, and transferable technical skills.
+       - Distinguish between a skill that is genuinely missing
+         and a skill that is simply not demonstrated in the resume.
+       - Never invent qualifications, experience, or skills.
+       - A high score must be supported by evidence.
+       - A low score must also be supported by evidence.
+
+    9. Write a short 2-3 sentence summary explaining the score
        and recommendation.
 
   expected_output: >

@@ -10,10 +10,10 @@ class InterviewQuestionSet(models.Model):
     interview-question agent; for now they are added via the admin.
     """
     
-    candidate = models.ForeignKey('Candidate', on_delete=models.CASCADE, related_name="interview_question_sets")
+    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name="interview_question_sets")
     job_position = models.ForeignKey(JobPosition, on_delete=models.CASCADE, related_name="interview_question_sets")
     # Optional link to the screening result that informed these questions.
-    screening_result = models.ForeignKey('ScreeningResult', on_delete=models.SET_NULL, null=True, blank=True, related_name="interview_question_sets")
+    screening_result = models.ForeignKey(ScreeningResult, on_delete=models.SET_NULL, null=True, blank=True, related_name="interview_question_sets")
     technical_questions = models.JSONField(default=list, blank=True)
     behavioral_questions = models.JSONField(default=list, blank=True)
     follow_up_questions = models.JSONField(default=list, blank=True)

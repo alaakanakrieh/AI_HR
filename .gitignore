@@ -2,8 +2,15 @@
 .env
 __pycache__/
 *.pyc
-db.sqlite3
+*.pyo
+*.pyd
+*.sqlite3
 .idea/
+*.iml
 .vscode/
 .postman/
-#media/
+media/
+
+# Optional: large binaries
+*.so
+*.bin

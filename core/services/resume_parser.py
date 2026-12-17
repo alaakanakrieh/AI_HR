@@ -1,31 +1,27 @@
 
-
 class ResumeParser:
-    
+
     @staticmethod
-    def extract_test(file_filed) -> str:
-        
-        # First, check the extention of the file
+    def extract_text(file_filed) -> str:
+
         name = (getattr(file_filed, "name", "") or "").lower()
-        
-        try: 
+
+        try:
             if name.endswith(".pdf"):
                 return ResumeParser._extract_pdf(file_filed)
-            elif name.endswith(".docx"):
+            if name.endswith(".docx"):
                 return ResumeParser._extract_docx(file_filed)
-            
-            # fall back
+
             file_filed.open("rb")
             data = file_filed.read()
             file_filed.close()
             return data.decode("utf-8", errors="ignore")
-        
         except Exception as exc:
             raise ValueError(f"Could not read resume file: {exc}") from exc
-        
+
     @staticmethod
     def _extract_pdf(file_filed) -> str:
-        import pdfplumber # --> just to read and extract from the file
+        import pdfplumber
         text_parts=[]
         file_filed.open("rb")
         with pdfplumber.open(file_filed) as pdf:
@@ -33,7 +29,7 @@ class ResumeParser:
                 text_parts.append(page.extract_text() or "")
         file_filed.close()
         return "\n".join(text_parts).strip()
-    
+
     @staticmethod
     def _extract_docx(file_filed) -> str:
         import docx
@@ -41,4 +37,3 @@ class ResumeParser:
         document = docx.Document(file_filed)
         file_filed.close()
         return "\n".join(paragraph.text for paragraph in document.paragraphs).strip()
-    

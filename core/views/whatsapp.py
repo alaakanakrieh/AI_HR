@@ -24,10 +24,7 @@ def run_pipeline_in_background(to_number: str, parsed) -> None:
         WhatsAppService.send(to_number, reply_text)      # sends the result back
     except Exception:  # noqa: BLE001
         logger.exception("Background WhatsApp job failed")
-        WhatsAppService.send(
-            to_number,
-            "⚠️ Sorry, the screening job failed. Please try again.",
-        )
+            
     finally:
         close_old_connections()
 
@@ -40,7 +37,8 @@ class TwilioWhatsAppWebhookView(View):
     def post(self, request, *args, **kwargs):
         message_text = request.POST.get("Body", "")
         from_number = request.POST.get("From", "")
-
+        print("WhatsApp prefix present:", from_number.startswith("whatsapp:"))
+        
         parsed = WhatsAppService.parse(message_text)
 
         can_reply_later = WhatsAppService.can_send() and from_number
@@ -54,6 +52,7 @@ class TwilioWhatsAppWebhookView(View):
                 "⏳ Screening started. I'll send the report and interview "
                 "questions here in a moment."
             )
-
+        
+        # Fast Commands (Hello, Help)
         reply_text = WhatsAppService.handle(parsed)
         return build_twiml_reply(reply_text)

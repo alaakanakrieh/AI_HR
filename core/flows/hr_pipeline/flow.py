@@ -1,4 +1,4 @@
-from crewai.flow import Flow, start, listen
+from crewai.flow import Flow, start, listen, or_, router
 from core.models import ScreeningResult, InterviewQuestionSet, Resume, Candidate, JobPosition
 from core.services import ResumeParser
 from .schema import HRPipelineState
@@ -10,7 +10,7 @@ VALID_RECOMMENDATIONS = {"proceed", "hold", "reject"}
 
 class HrPipelineFlow(Flow[HRPipelineState]):
     
-    @start # this is the first step of the flow
+    @start() # this is the first step of the flow
     async def screen_resume(self):
         result = await (
             ResumeScreeningCrew().crew().kickoff_async(
@@ -28,12 +28,21 @@ class HrPipelineFlow(Flow[HRPipelineState]):
             self.state.screening_output = {"error": f"Invalid JSON returned by screen resume agent"}
         return self.state.screening_output
     
-    @listen(screen_resume)
+    @router(screen_resume)
+    def route_by_recommendation(self):
+        """Send the flow down one branch based on the screening recommendation"""
+        rec = self.state.screening_output.get("recommendation")
+        if not rec:
+            raise ValueError("Screening result does not contain a recommendation.")
+
+        return rec.strip().lower()  # proceed | hold | reject
+
+    @listen(or_("proceed","hold"))
     async def generate_questions(self):
         result = await (
             InterviewQuestionCrew().crew().kickoff_async(
                 inputs={
-                    "candidate_resume": self.state.screening_output,
+                    "candidate_resume": self.state.candidate_resume,
                     "job_title": self.state.job_title,
                     "job_description": self.state.job_description,
                     "screening_report": json.dumps(self.state.screening_output)
@@ -46,12 +55,17 @@ class HrPipelineFlow(Flow[HRPipelineState]):
             self.state.interview_output = {"error": f"Invalid JSON returned by interview question agent"}
         return self.state.interview_output
 
+    @listen("reject")
+    def handle_reject(self):
+        """Rejected: no interview questions are generated"""
+        return self.state.final_output
+
     # this function is for compiling results, and to make this we will make another listen function
     @listen(generate_questions)
     def compile_results(self):
         self.state.final_output = {
             "screening_report": self.state.screening_output,
-            "interview_questions": self.state.interview_output,
+            "interview_questions": None,
         }
         return self.state.final_output
     
@@ -63,17 +77,17 @@ class HrPipelineFlow(Flow[HRPipelineState]):
         job_position = JobPosition.objects.get(pk=job_position_id)
         resume = (
             Resume.objects.filter(candidate=candidate)
-            .order_by("-updated_at")
+            .order_by("-uploaded_at")
             .first()
         )
         
         if resume is None:
-            raise ValueError(f"Candidate {Candidate.full_name} has no uploaded resume.")
+            raise ValueError(f"Candidate {candidate.full_name} has no uploaded resume.")
         
         resume_text = ResumeParser.extract_text(resume.file)
         
         if not resume_text:
-            raise ValueError(f"Uploaded resume of {Candidate.full_name} appears to be empty.")
+            raise ValueError(f"Uploaded resume of {candidate.full_name} appears to be empty.")
         
         return candidate, resume_text, job_position
     
@@ -96,7 +110,10 @@ class HrPipelineFlow(Flow[HRPipelineState]):
             raw_report=report,
         )
         
-        questions = self.state.interview_output or {}
+        questions = self.state.interview_output
+        if not questions:
+            return screening, None
+        
         question_set = InterviewQuestionSet.objects.create(
             candidate=candidate,
             job_position=job_position,

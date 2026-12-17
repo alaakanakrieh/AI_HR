@@ -1,6 +1,6 @@
 from atexit import register
 from django.contrib import admin
-from .models import Candidate, Department, InterviewQuestionSet, JobPosition, Resume, ScreeningResult
+from .models import Candidate, Department, InterviewQuestionSet, JobPosition, Resume, ScreeningResult, AnswerEvaluation, InterviewAnswers, InterviewSession
 
 # this is the default way to register models in the admin dashboard 
 # admin.site.register(Post)
@@ -43,6 +43,28 @@ class Screening_ResultAdmin(admin.ModelAdmin):
     list_filter = ("recommendation", "job_position")
     search_fields = ("candidate__full_name", "job_position__title")
     list_select_related = ("candidate", "job_position")
+
+@admin.register(AnswerEvaluation)
+class Answer_EvaluationAdmin(admin.ModelAdmin):
+    list_display = ("id", "session", "interview_score", "final_score", "final_recommendation", "generated_at")
+    list_filter = ("final_recommendation", "session")
+    search_fields = ("session", "interview_score")
+    list_select_related = ("session", "interview_score")
+
+@admin.register(InterviewAnswers)
+class Interview_AnswersAdmin(admin.ModelAdmin):
+    list_display = ("id", "session", "order", "category", "answered_at")
+    list_filter = ("id", "session", "order", "category", "answered_at")
+    search_fields = ("session", "order", "category")
+    list_select_related = ("session", "order", "category")
+
+@admin.register(InterviewSession)
+class Interview_SessionAdmin(admin.ModelAdmin):
+    list_display = ("id", "candidate", "job_position", "questions", "status", "completed_at")
+    list_filter = ("id", "candidate", "job_position", "questions", "status", "completed_at")
+    search_fields = ("candidate", "job_position", "questions")
+    list_select_related = ("candidate", "job_position", "questions")
+
 
 #admin.site.register(Category)
 #admin.site.register(Comment)

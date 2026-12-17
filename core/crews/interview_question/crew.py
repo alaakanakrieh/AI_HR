@@ -4,8 +4,8 @@ from core.tools import basic_llm
 
 @CrewBase
 class InterviewQuestionCrew:
-    agents_config = "config/agent.yaml"
-    tasks_config = "config/task.yaml"
+    agents_config = "config/agents.yaml"
+    tasks_config = "config/tasks.yaml"
     
     @agent
     def interview_question_generator(self) -> Agent:
